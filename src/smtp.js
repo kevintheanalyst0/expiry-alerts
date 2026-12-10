@@ -3,6 +3,9 @@
 import net from "node:net";
 import tls from "node:tls";
 
+// SNI (servername) must be a host name; TLS forbids sending an IP address there.
+const sni = (host) => (net.isIP(host) ? {} : { servername: host });
+
 export class SmtpError extends Error {}
 
 function lineReader(socket) {
@@ -37,7 +40,7 @@ const dotStuff = (raw) => raw.replace(/\r\n\./g, "\r\n..").replace(/^\./, "..");
  */
 export async function sendMail({ host, port = 587, secure = "starttls", user = "", pass = "", from, to, raw, timeoutMs = 25000, rejectUnauthorized = true, ehloName = "localhost" }) {
   const connect = () => new Promise((resolve, reject) => {
-    const s = secure === "tls" ? tls.connect({ host, port, rejectUnauthorized, servername: host }, () => resolve(s)) : net.connect({ host, port }, () => resolve(s));
+    const s = secure === "tls" ? tls.connect({ host, port, rejectUnauthorized, ...sni(host) }, () => resolve(s)) : net.connect({ host, port }, () => resolve(s));
     s.once("error", reject);
   });
   let socket = await connect();
@@ -51,7 +54,7 @@ export async function sendMail({ host, port = 587, secure = "starttls", user = "
     if (secure === "starttls") {
       await cmd("STARTTLS", [2], "el cifrado");
       reader.detach();
-      socket = await new Promise((resolve, reject) => { const t = tls.connect({ socket, rejectUnauthorized, servername: host }, () => resolve(t)); t.once("error", reject); });
+      socket = await new Promise((resolve, reject) => { const t = tls.connect({ socket, rejectUnauthorized, ...sni(host) }, () => resolve(t)); t.once("error", reject); });
       reader = lineReader(socket);
       ehlo = await cmd(`EHLO ${ehloName}`, [2], "el saludo cifrado");
     }
