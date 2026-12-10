@@ -1,0 +1,21 @@
+{
+  "name": "expiry-alerts",
+  "version": "0.1.0",
+  "description": "Aviso antes de que algo venza o se agote: daily warnings by email plus a page to review what is due.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pretest": "node tools/build-viewer.mjs",
+    "test": "node --test \"tests/*.test.js\"",
+    "make-sample": "node tools/make-sample.mjs",
+    "build-viewer": "node tools/build-viewer.mjs",
+    "job": "node job/run.mjs",
+    "simulate": "node job/run.mjs --simulate 120",
+    "serve": "KIT_SERVE_ROOT=. node kit/tools/serve.mjs 4196",
+    "browser-test": "node tools/build-viewer.mjs && KIT_SERVE_ROOT=. node kit/tools/browser-test.mjs /app/selftest.html",
+    "shots": "KIT_SERVE_ROOT=. node tools/screenshots.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
